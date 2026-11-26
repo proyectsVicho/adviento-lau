@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#4a0e2b">
+<title>Calendario de Adviento para Lau 🎄</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body { min-height: 100%; }
+
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    color: #fff8ec;
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.035) 0 14px, rgba(255,255,255,0) 14px 28px),
+      linear-gradient(160deg, #6b0f2e 0%, #4a1250 45%, #0f4a35 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+    padding-bottom: 150px;
+  }
+
+  /* ---------- Luces de navidad ---------- */
+  .luces {
+    position: relative;
+    height: 46px;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    padding: 0 6px;
+    z-index: 3;
+  }
+  .luces::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 6px;
+    height: 14px;
+    border-bottom: 2px solid #1e2b1e;
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  }
+  .foco {
+    position: relative;
+    top: 14px;
+    width: 12px;
+    height: 20px;
+    border-radius: 50% 50% 45% 45%;
+    animation: parpadeo 1.6s infinite ease-in-out;
+  }
+  .foco::before {
+    content: "";
+    position: absolute;
+    top: -5px; left: 3px;
+    width: 6px; height: 6px;
+    background: #2a2a2a;
+    border-radius: 2px;
+  }
+  @keyframes parpadeo {
+    0%, 100% { opacity: 1; filter: brightness(1.2); box-shadow: 0 0 14px 3px currentColor; }
+    50% { opacity: .35; filter: brightness(.7); box-shadow: 0 0 2px 0 currentColor; }
+  }
+
+  /* ---------- Encabezado ---------- */
+  header {
+    text-align: center;
+    padding: 18px 16px 8px;
+    position: relative;
+    z-index: 2;
+  }
+  header h1 {
+    font-size: clamp(1.6rem, 7vw, 2.4rem);
+    letter-spacing: .5px;
+    text-shadow: 0 2px 0 rgba(0,0,0,.25), 0 0 18px rgba(255,200,120,.35);
+  }
+  header p {
+    margin-top: 6px;
+    font-style: italic;
+    opacity: .92;
+    font-size: clamp(.95rem, 4vw, 1.1rem);
+  }
+  .progreso {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.25);
+    font-size: .9rem;
+  }
+  .aviso-prueba {
+    display: none;
+    margin: 10px auto 0;
+    padding: 6px 12px;
+    max-width: 320px;
+    border-radius: 10px;
+    background: #ffd54a;
+    color: #4a1250;
+    font-weight: bold;
+    font-size: .85rem;
+  }
+
+  /* ---------- Cuadrícula ---------- */
+  .calendario {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-width: 520px;
+    margin: 16px auto 0;
+    padding: 0 12px;
+    position: relative;
+    z-index: 2;
+  }
+  .puerta {
+    position: relative;
+    aspect-ratio: 1 / 1.12;
+    border: none;
+    border-radius: 14px;
+    font-family: inherit;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 0 rgba(0,0,0,.25), 0 8px 16px rgba(0,0,0,.25), inset 0 0 0 3px rgba(255,255,255,.22);
+    transition: transform .15s ease;
+    overflow: hidden;
+  }
+  .puerta:active { transform: scale(.95); }
+  .puerta::after {
+    /* manilla */
+    content: "";
+    position: absolute;
+    right: 9px; top: 50%;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(255,230,160,.9);
+    box-shadow: 0 0 4px rgba(255,230,160,.9);
+  }
+  .puerta .num {
+    font-size: clamp(1.4rem, 7vw, 2rem);
+    font-weight: bold;
+    text-shadow: 0 2px 0 rgba(0,0,0,.25);
+  }
+  .puerta .icono { font-size: clamp(.85rem, 3.6vw, 1.1rem); margin-top: 2px; }
+
+  .c0 { background: linear-gradient(145deg, #e53945, #a4161a); }
+  .c1 { background: linear-gradient(145deg, #2fa865, #136f3f); }
+  .c2 { background: linear-gradient(145deg, #ff9f1c, #d96c06); }
+  .c3 { background: linear-gradient(145deg, #ff6fa5, #d63384); }
+  .c4 { background: linear-gradient(145deg, #9b5de5, #6a2fb0); }
+  .c5 { background: linear-gradient(145deg, #3a86ff, #1b4fbf); }
+
+  .puerta.bloqueada { filter: saturate(.75) brightness(.85); }
+  .puerta.bloqueada .icono { opacity: .9; }
+
+  .puerta.abierta {
+    background: linear-gradient(145deg, #fff8e7, #f3e2c0);
+    color: #7a1a3a;
+    box-shadow: 0 4px 0 rgba(0,0,0,.18), 0 8px 16px rgba(0,0,0,.2), inset 0 0 0 3px #e8c98a;
+  }
+  .puerta.abierta .num { text-shadow: none; }
+  .puerta.abierta::after { background: #e8c98a; box-shadow: none; }
+
+  .puerta.hoy {
+    animation: latido 1.2s infinite ease-in-out;
+    z-index: 3;
+  }
+  .puerta.hoy:not(.abierta) { box-shadow: 0 0 0 3px #ffd54a, 0 0 22px 6px rgba(255,213,74,.6); }
+  .puerta.hoy.abierta { box-shadow: 0 0 0 3px #ffd54a, 0 0 18px 4px rgba(255,213,74,.5); }
+  @keyframes latido {
+    0%, 100% { transform: scale(1); }
+    15% { transform: scale(1.09); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.06); }
+  }
+
+  /* ---------- Nieve ---------- */
+  .nieve {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .copo {
+    position: absolute;
+    top: -40px;
+    user-select: none;
+    animation-name: caer;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+  @keyframes caer {
+    0% { transform: translate(0, -40px) rotate(0deg); }
+    50% { transform: translate(var(--vaiven), 50vh) rotate(180deg); }
+    100% { transform: translate(0, 110vh) rotate(360deg); }
+  }
+
+  /* ---------- Pinos ---------- */
+  .pinos {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: 130px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .pinos svg { width: 100%; height: 100%; display: block; }
+
+  /* ---------- Aviso (toast) ---------- */
+  .toast {
+    position: fixed;
+    left: 50%; bottom: 150px;
+    transform: translate(-50%, 30px);
+    background: rgba(40, 8, 30, .95);
+    border: 1px solid rgba(255,255,255,.3);
+    padding: 12px 18px;
+    border-radius: 14px;
+    text-align: center;
+    max-width: 88vw;
+    opacity: 0;
+    pointer-events: none;
+    transition: all .3s ease;
+    z-index: 20;
+    font-size: 1rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,.4);
+  }
+  .toast.visible { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- Ventana emergente ---------- */
+  .modal-fondo {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 4, 18, .72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 30;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s ease;
+  }
+  .modal-fondo.visible { opacity: 1; pointer-events: auto; }
+  .modal {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #fffaf0, #fbeedd);
+    color: #4a1230;
+    border-radius: 22px;
+    padding: 26px 20px 22px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,.5), inset 0 0 0 4px #e8c98a;
+    transform: scale(.85) translateY(20px);
+    transition: transform .3s cubic-bezier(.2,1.4,.4,1);
+  }
+  .modal-fondo.visible .modal { transform: scale(1) translateY(0); }
+  .cerrar {
+    position: absolute;
+    top: 10px; right: 12px;
+    width: 36px; height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: #a4161a;
+    color: #fff;
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .modal .dia-etiqueta {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #a4161a;
+    color: #fff;
+    font-size: .8rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .modal h2 {
+    margin: 12px 0 10px;
+    font-size: 1.45rem;
+    color: #7a1a3a;
+  }
+  .modal p.texto {
+    font-size: 1.08rem;
+    line-height: 1.55;
+    white-space: pre-line;
+  }
+  .modal .firma { margin-top: 14px; font-style: italic; color: #a4161a; }
+
+  .foto-dia {
+    width: 100%;
+    border-radius: 14px;
+    margin: 6px 0 12px;
+    display: block;
+    box-shadow: 0 6px 16px rgba(0,0,0,.2);
+    border: 5px solid #fff;
+  }
+  .hueco {
+    margin: 8px 0 14px;
+    padding: 34px 16px;
+    border-radius: 14px;
+    border: 3px dashed #d9a5b8;
+    background: #fff3f6;
+    color: #a4466a;
+    font-size: 1.05rem;
+  }
+  .hueco span { display: block; font-size: 2.4rem; margin-bottom: 6px; }
+
+  audio { width: 100%; margin: 8px 0 14px; }
+
+  /* Opciones de adivinanzas y trivia */
+  .opciones { display: grid; gap: 10px; margin-top: 14px; }
+  .opcion {
+    padding: 13px 14px;
+    border-radius: 14px;
+    border: 2px solid #e8c98a;
+    background: #fff;
+    color: #4a1230;
+    font-family: inherit;
+    font-size: 1.02rem;
+    cursor: pointer;
+    transition: transform .1s ease, background .2s ease;
+  }
+  .opcion:active { transform: scale(.97); }
+  .opcion.bien { background: #2fa865; border-color: #136f3f; color: #fff; }
+  .opcion.mal { background: #ffe3e8; border-color: #e53945; animation: sacudir .35s; }
+  .opcion:disabled { cursor: default; }
+  @keyframes sacudir {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+  .respuesta {
+    margin-top: 14px;
+    min-height: 1.4em;
+    font-size: 1.05rem;
+    line-height: 1.5;
+  }
+  .final {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #ffe0ec, #fff3d6);
+    border: 2px solid #ff6fa5;
+    font-size: 1.08rem;
+    line-height: 1.5;
+    animation: aparecer .4s ease;
+  }
+  @keyframes aparecer { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
+
+  /* Memorama */
+  .memo {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .carta {
+    aspect-ratio: 3 / 4;
+    perspective: 600px;
+    cursor: pointer;
+  }
+  .carta-in {
+    position: relative;
+    width: 100%; height: 100%;
+    transition: transform .4s ease;
+    transform-style: preserve-3d;
+  }
+  .carta.volteada .carta-in, .carta.lista .carta-in { transform: rotateY(180deg); }
+  .cara {
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .cara.atras {
+    background: repeating-linear-gradient(45deg, #a4161a 0 8px, #c9252c 8px 16px);
+    box-shadow: inset 0 0 0 3px #e8c98a;
+    font-size: 1.3rem;
+  }
+  .cara.frente {
+    transform: rotateY(180deg);
+    background: #fff;
+    box-shadow: inset 0 0 0 3px #e8c98a;
+    font-size: clamp(1.6rem, 8vw, 2.2rem);
+  }
+  .cara.frente img { width: 100%; height: 100%; object-fit: cover; }
+  .carta.lista .cara.frente { box-shadow: inset 0 0 0 3px #2fa865; }
+  .intentos { margin-top: 10px; font-size: .9rem; opacity: .8; }
+
+  /* ---------- Pase dorado ---------- */
+  .pase {
+    position: relative;
+    margin: 10px 0 4px;
+    padding: 22px 16px 18px;
+    border-radius: 18px;
+    color: #4a2a00;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(255,255,255,.65), rgba(255,255,255,0) 40%),
+      linear-gradient(135deg, #f9d976 0%, #e6b325 35%, #fff1a8 55%, #c9971a 80%, #f2c94c 100%);
+    box-shadow: 0 10px 24px rgba(150,100,0,.45), inset 0 0 0 3px #fff4c2, inset 0 0 0 6px #b8860b;
+    overflow: hidden;
+  }
+  .pase::before, .pase::after {
+    /* muescas de ticket */
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 26px; height: 26px;
+    margin-top: -13px;
+    border-radius: 50%;
+    background: #fbeedd;
+  }
+  .pase::before { left: -13px; }
+  .pase::after { right: -13px; }
+  .pase .brillo {
+    position: absolute;
+    top: 0; left: -60%;
+    width: 40%; height: 100%;
+    background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.7), rgba(255,255,255,0));
+    animation: brillar 3s infinite;
+  }
+  @keyframes brillar { 0% { left: -60%; } 60%, 100% { left: 130%; } }
+  .pase .tipo {
+    font-size: .8rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-weight: bold;
+  }
+  .pase .titulo-pase {
+    margin: 6px 0 4px;
+    font-size: clamp(2rem, 11vw, 2.8rem);
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: #7a1a3a;
+    text-shadow: 0 2px 0 #fff4c2;
+  }
+  .pase .estrellas { font-size: 1.1rem; letter-spacing: 4px; }
+  .pase .desc { margin: 10px 0; font-size: 1.02rem; line-height: 1.5; }
+  .pase .para { font-size: .95rem; margin-top: 8px; }
+  .pase .validez {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(122,26,58,.12);
+    border: 1px dashed #7a1a3a;
+    font-size: .9rem;
+    font-weight: bold;
+    color: #7a1a3a;
+  }
+  .pase .letra-chica {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(74,42,0,.45);
+    font-size: .72rem;
+    line-height: 1.45;
+    text-align: left;
+  }
+  .pase .letra-chica li { margin-left: 16px; }
+
+  .confeti {
+    position: fixed;
+    top: -20px;
+    z-index: 40;
+    pointer-events: none;
+    animation: confeti-cae linear forwards;
+  }
+  @keyframes confeti-cae { to { transform: translateY(110vh) rotate(540deg); opacity: .8; } }
+
+  footer {
+    text-align: center;
+    margin-top: 22px;
+    font-size: .9rem;
+    font-style: italic;
+    opacity: .85;
+    position: relative;
+    z-index: 2;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .copo, .foco, .puerta.hoy, .pase .brillo { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="luces" id="luces"></div>
+
+<header>
+  <h1 id="tituloPagina">🎄 Adviento para Lau 🎄</h1>
+  <p id="subtituloPagina">Una puertita cada día de diciembre, Mi Amor</p>
+  <div class="progreso" id="progreso">💌 0 de 24 abiertas</div>
+  <div class="aviso-prueba" id="avisoPrueba">🧪 Modo prueba: todas las puertitas están abiertas</div>
+</header>
+
+<main class="calendario" id="calendario"></main>
+
+<footer id="pie">Hecho con todo mi amor para ti, Princeista 💗</footer>
+
+<div class="nieve" id="nieve"></div>
+
+<div class="pinos" aria-hidden="true">
+  <svg viewBox="0 0 400 130" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 110 Q100 92 200 108 T400 104 V130 H0 Z" fill="#f4f1ff" opacity=".92"/>
+    <g fill="#0d3b26">
+      <polygon points="18,112 42,40 66,112"/>
+      <polygon points="24,86 42,28 60,86"/>
+      <rect x="38" y="110" width="8" height="10" fill="#4a2a12"/>
+    </g>
+    <g fill="#14532d">
+      <polygon points="70,116 100,24 130,116"/>
+      <polygon points="78,84 100,12 122,84"/>
+      <rect x="95" y="114" width="10" height="10" fill="#4a2a12"/>
+      <text x="100" y="16" font-size="16" text-anchor="middle">⭐</text>
+    </g>
+    <g fill="#0f4a35">
+      <polygon points="150,114 170,58 190,114"/>
+      <polygon points="155,94 170,46 185,94"/>
+    </g>
+    <g fill="#0d3b26">
+      <polygon points="230,114 252,52 274,114"/>
+      <polygon points="236,90 252,40 268,90"/>
+    </g>
+    <g fill="#14532d">
+      <polygon points="282,118 316,20 350,118"/>
+      <polygon points="290,82 316,8 342,82"/>
+      <rect x="311" y="116" width="10" height="10" fill="#4a2a12"/>
+    </g>
+    <g fill="#0f4a35">
+      <polygon points="350,114 372,56 394,114"/>
+      <polygon points="356,92 372,44 388,92"/>
+    </g>
+    <g>
+      <circle cx="92" cy="60" r="3" fill="#ff4d6d"/><circle cx="110" cy="78" r="3" fill="#ffd54a"/>
+      <circle cx="96" cy="98" r="3" fill="#3a86ff"/><circle cx="306" cy="60" r="3" fill="#ffd54a"/>
+      <circle cx="326" cy="80" r="3" fill="#ff4d6d"/><circle cx="310" cy="100" r="3" fill="#9b5de5"/>
+      <circle cx="44" cy="70" r="2.5" fill="#ff9f1c"/><circle cx="252" cy="76" r="2.5" fill="#ff6fa5"/>
+    </g>
+  </svg>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-fondo" id="modalFondo" role="dialog" aria-modal="true">
+  <div class="modal" id="modal">
+    <button class="cerrar" id="cerrar" aria-label="Cerrar">×</button>
+    <div id="modalContenido"></div>
+  </div>
+</div>
+
+<script>
+/* ======================================================================
+   ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
+   ★★★                                                             ★★★
+   ★★★        ZONA DE CONFIGURACIÓN — EDITA SOLO ESTA PARTE        ★★★
+   ★★★                                                             ★★★
+   ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
+   ====================================================================== */
+
+
+/* ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
+   ★★★  1. FOTOS                                                   ★★★
+   ★★★  Día : "ruta de la foto" (dentro de la carpeta fotos/)      ★★★
+   ★★★  Si la foto no existe, sale un recuadro "aquí va nuestra    ★★★
+   ★★★  foto" y la página sigue funcionando.                        ★★★
+   ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★ */
+const FOTOS = {
+  2:  "fotos/dia02.jpg",
+  6:  "fotos/dia06.jpg",
+  10: "fotos/dia10.jpg",
+  14: "fotos/dia14.jpg",
+  20: "fotos/dia20.jpg"
+};
+
+
+/* ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
+   ★★★  2. AUDIOS (buenos días)                                    ★★★
+   ★★★  Día : "ruta del audio" (dentro de la carpeta audios/)      ★★★
+   ★★★  Formato recomendado: .mp3                                   ★★★
+   ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★ */
+const AUDIOS = {
+  3:  "audios/dia03.mp3",
+  7:  "audios/dia07.mp3",
+  11: "audios/dia11.mp3",
+  15: "audios/dia15.mp3",
+  19: "audios/dia19.mp3",
+  23: "audios/dia23.mp3"
+};
+
+
+/* ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
+   ★★★  3. MEMORAMA_FOTOS (opcional)                               ★★★
+   ★★★  Déjalo vacío [] para jugar con emojis.                      ★★★
+   ★★★  Para usar fotos, pon EXACTAMENTE 6 rutas, por ejemplo:      ★★★
+   ★★★  ["fotos/memo1.jpg","fotos/memo2.jpg", ... "fotos/memo6.jpg"]★★★
+   ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★ */
+const MEMORAMA_FOTOS = [];
+
+// Emojis que se usan si no hay fotos (o si alguna foto no carga)
+const MEMORAMA_EMOJIS = ["🎄", "🎁", "⭐", "❤️", "⛄", "🦌"];
+
+
+/* ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
+   ★★★  4. PASE DORADO (día 24)                                    ★★★
+   ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★ */
+const PASE = {
+  tipo:        "Pase Legendario",
+  titulo:      "DÍA DEL SÍ",
+  descripcion: "Vale por 1 día completo en el que te digo \"SÍ\" a todo lo que me pidas.",
+  para:        "Laura, mi Princeista",
+  de:          "Tu amor, que te adora",
+  validez:     "Válido hasta el 27 de febrero de 2027",
+  letraChica: [
+    "No incluye nada que ponga en riesgo a alguno de los dos como personas ni a la relación.",
+    "Tope máximo de $40,000 pesos.",
+    "Un solo uso.",
+    "No acumulable ni transferible."
+  ]
+};
+
+
+/* ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
+   ★★★  5. MENSAJES Y JUEGOS (los 24 días, en orden)               ★★★
+   ★★★                                                             ★★★
+   ★★★  tipo:  "msg" | "foto" | "audio" | "memo" | "adiv" |        ★★★
+   ★★★         "trivia" | "pase"                                    ★★★
+   ★★★  titulo:   título de la ventana                              ★★★
+   ★★★  mensaje:  texto principal                                   ★★★
+   ★★★  pregunta, opciones: para "adiv" y "trivia"                  ★★★
+   ★★★  correcta: número de la opción buena (0 = primera,           ★★★
+   ★★★            1 = segunda, 2 = tercera). Solo en "adiv".        ★★★
+   ★★★            En "trivia" TODAS son correctas.                  ★★★
+   ★★★  final:    mensajito cariñoso al completar el juego          ★★★
+   ★★★                                                             ★★★
+   ★★★  Para saltos de línea dentro de un texto usa \n               ★★★
+   ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★ */
+const DIAS = [
+  /* Día 1 */ {
+    tipo: "msg",
+    titulo: "¡Empieza diciembre, Mi Amor!",
+    mensaje: "Hoy abres la primera puertita y yo empiezo a contar los días contigo.\nCada mañana de este mes te espera un pedacito de mi corazón. 💗"
+  },
+  /* Día 2 */ {
+    tipo: "foto",
+    titulo: "Nosotros 📸",
+    mensaje: "De todas las fotos del mundo, mi favorita siempre va a ser una donde salgas tú."
+  },
+  /* Día 3 */ {
+    tipo: "audio",
+    titulo: "Buenos días, Princeista ☀️",
+    mensaje: "Dale play y escúchame antes de empezar tu día."
+  },
+  /* Día 4 */ {
+    tipo: "msg",
+    titulo: "Un recordatorio importante",
+    mensaje: "Eres lo más bonito que me ha pasado, Lau.\nNo se te olvide nunca, ni hoy ni ningún día. ✨"
+  },
+  /* Día 5 */ {
+    tipo: "memo",
+    titulo: "Memorama navideño 🎄",
+    mensaje: "Encuentra las 6 parejas, Mi Amor.",
+    final: "¡Lo lograste! 🎉\nTú y yo también somos pareja perfecta: nos encontramos y no nos soltamos más. 💑"
+  },
+  /* Día 6 */ {
+    tipo: "foto",
+    titulo: "Un recuerdo nuestro 💞",
+    mensaje: "Cada vez que veo esta foto, me vuelvo a enamorar de ti."
+  },
+  /* Día 7 */ {
+    tipo: "audio",
+    titulo: "Buenos días, Mi Amor ☀️",
+    mensaje: "Un audio para que tu día parta con una sonrisa."
+  },
+  /* Día 8 */ {
+    tipo: "adiv",
+    titulo: "Adivinanza navideña 🎅",
+    mensaje: "A ver qué tan lista está mi Princeista hoy…",
+    pregunta: "Llega de noche sin hacer ruido, tiene barba blanca, traje rojo y viaja en trineo con renos. ¿Quién es?",
+    opciones: ["El Viejito Pascuero", "Un pingüino elegante", "El cartero"],
+    correcta: 0,
+    final: "¡Correcto! 🎅\nPero el mejor regalo de esta Navidad no lo trae él: eres tú, Lau."
+  },
+  /* Día 9 */ {
+    tipo: "msg",
+    titulo: "Gracias",
+    mensaje: "Gracias por tu paciencia, por tus abrazos y por quedarte.\nContigo todo se siente como estar en casa. 🏡💗"
+  },
+  /* Día 10 */ {
+    tipo: "foto",
+    titulo: "Mi persona favorita 🥰",
+    mensaje: "Esa sonrisa es mi lugar favorito del mundo."
+  },
+  /* Día 11 */ {
+    tipo: "audio",
+    titulo: "Buenos días, Lau ☀️",
+    mensaje: "Ponte audífonos, este es solo para ti."
+  },
+  /* Día 12 */ {
+    tipo: "trivia",
+    titulo: "Trivia del amor 💘",
+    mensaje: "Pregunta difícil (o no tanto)…",
+    pregunta: "¿Qué es lo que más me gusta de ti?",
+    opciones: ["Tu sonrisa", "Tu forma de ser", "Todo, absolutamente todo"],
+    final: "¡Correcto! 🎉\nEra trampa: todas son verdad. No hay nada de ti que no me guste, Mi Amor."
+  },
+  /* Día 13 */ {
+    tipo: "msg",
+    titulo: "Ya vamos en la mitad",
+    mensaje: "Si pudiera elegir otra vez, te elegiría a ti.\nHoy, mañana y todas las Navidades que vengan. 🎄❤️"
+  },
+  /* Día 14 */ {
+    tipo: "foto",
+    titulo: "Nuestra foto 📷",
+    mensaje: "Momentos así son los que quiero repetir contigo toda la vida."
+  },
+  /* Día 15 */ {
+    tipo: "audio",
+    titulo: "Buenos días, Princeista ☀️",
+    mensaje: "Te dejé algo dicho con mi voz. Escúchalo con cariño."
+  },
+  /* Día 16 */ {
+    tipo: "adiv",
+    titulo: "Adivinanza del corazón 💭",
+    mensaje: "Esta es fácil… creo.",
+    pregunta: "Es lo primero que pienso al despertar y lo último antes de dormir. ¿Qué es?",
+    opciones: ["El café", "Tú, Lau", "La alarma del celular"],
+    correcta: 1,
+    final: "¡Sí, eres tú! 💗\nTe pienso tanto que ya no sé si es un hábito o un superpoder."
+  },
+  /* Día 17 */ {
+    tipo: "msg",
+    titulo: "Para ti, Mi Amor",
+    mensaje: "Me encanta cómo te ríes, cómo me miras y cómo haces que los días normales se sientan especiales. 🌟"
+  },
+  /* Día 18 */ {
+    tipo: "memo",
+    titulo: "Memorama, segunda ronda 🎁",
+    mensaje: "¿Te acuerdas de dónde estaba cada una? A jugar, Princeista.",
+    final: "¡Ganaste otra vez! 🏆\nTienes buena memoria… así que no se te olvide que te amo muchísimo."
+  },
+  /* Día 19 */ {
+    tipo: "audio",
+    titulo: "Buenos días, Mi Amor ☀️",
+    mensaje: "Ya falta poquito para Navidad. Escucha esto antes de salir."
+  },
+  /* Día 20 */ {
+    tipo: "foto",
+    titulo: "Tú y yo 💑",
+    mensaje: "Mi equipo favorito: tú y yo contra el mundo."
+  },
+  /* Día 21 */ {
+    tipo: "trivia",
+    titulo: "Trivia express ⭐",
+    mensaje: "Última trivia del calendario…",
+    pregunta: "¿Quién es la mujer más linda del mundo?",
+    opciones: ["Laura", "Lau", "Princeista"],
+    final: "¡Correctísimo! 🥇\nTres nombres, una sola respuesta: tú, siempre tú."
+  },
+  /* Día 22 */ {
+    tipo: "msg",
+    titulo: "Casi llegamos",
+    mensaje: "Mi deseo de Navidad ya se cumplió: te tengo a ti.\nTodo lo demás es extra. 🎁💗"
+  },
+  /* Día 23 */ {
+    tipo: "audio",
+    titulo: "Buenos días, Lau ☀️",
+    mensaje: "El último audio antes del gran día. Mañana te espera algo legendario…"
+  },
+  /* Día 24 */ {
+    tipo: "pase",
+    titulo: "¡Feliz Nochebuena, Mi Amor! 🎄",
+    mensaje: "Llegaste al final del calendario. Tu último regalo es muy especial:"
+  }
+];
+
+
+/* Textos generales de la página */
+const TEXTOS = {
+  tituloPagina:    "🎄 Adviento para Lau 🎄",
+  subtituloPagina: "Una puertita cada día de diciembre, Mi Amor",
+  pie:             "Hecho con todo mi amor para ti, Princeista 💗",
+  firma:           "— Tu amor 💗",
+  bloqueada:       "Todavía no, mi amor 🔒",
+  anio:            2026   // año del calendario (diciembre de este año)
+};
+
+
+/* ======================================================================
+   ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
+   ★★★                                                             ★★★
+   ★★★   ⛔  A PARTIR DE AQUÍ NO HACE FALTA TOCAR NADA  ⛔          ★★★
+   ★★★                                                             ★★★
+   ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
+   ====================================================================== */
+
+(function () {
+  "use strict";
+
+  var COLORES = ["c0", "c1", "c2", "c3", "c4", "c5"]; // rojo, verde, naranja, rosa, morado, azul
+  var ICONOS = { msg: "💬", foto: "📸", audio: "🎙️", memo: "🧩", adiv: "❓", trivia: "⭐", pase: "🎫" };
+  var CLAVE = "adviento-lau-" + TEXTOS.anio;
+  var MODO_PRUEBA = (location.hash || "").toLowerCase() === "#prueba";
+
+  /* ---------- Guardado seguro ---------- */
+  function leerAbiertas() {
+    try {
+      var v = JSON.parse(localStorage.getItem(CLAVE) || "[]");
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return []; }
+  }
+  function guardarAbierta(dia) {
+    try {
+      var lista = leerAbiertas();
+      if (lista.indexOf(dia) === -1) {
+        lista.push(dia);
+        localStorage.setItem(CLAVE, JSON.stringify(lista));
+      }
+    } catch (e) { /* sin almacenamiento: no pasa nada */ }
+  }
+  var abiertas = leerAbiertas();
+
+  /* ---------- Fechas ---------- */
+  function hoy() { return new Date(); }
+  function estaDesbloqueada(dia) {
+    if (MODO_PRUEBA) return true;
+    return hoy() >= new Date(TEXTOS.anio, 11, dia, 0, 0, 0);
+  }
+  function esHoy(dia) {
+    var h = hoy();
+    return h.getFullYear() === TEXTOS.anio && h.getMonth() === 11 && h.getDate() === dia;
+  }
+  function diasQueFaltan(dia) {
+    var h = hoy();
+    var inicioHoy = new Date(h.getFullYear(), h.getMonth(), h.getDate());
+    var objetivo = new Date(TEXTOS.anio, 11, dia);
+    return Math.max(1, Math.round((objetivo - inicioHoy) / 86400000));
+  }
+
+  /* ---------- Utilidades ---------- */
+  function el(tag, clase, texto) {
+    var e = document.createElement(tag);
+    if (clase) e.className = clase;
+    if (texto !== undefined && texto !== null) e.textContent = texto;
+    return e;
+  }
+  function mezclar(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function hueco(emoji, texto) {
+    var d = el("div", "hueco");
+    d.appendChild(el("span", null, emoji));
+    d.appendChild(document.createTextNode(texto));
+    return d;
+  }
+
+  /* ---------- Textos de la página ---------- */
+  document.getElementById("tituloPagina").textContent = TEXTOS.tituloPagina;
+  document.getElementById("subtituloPagina").textContent = TEXTOS.subtituloPagina;
+  document.getElementById("pie").textContent = TEXTOS.pie;
+  if (MODO_PRUEBA) document.getElementById("avisoPrueba").style.display = "block";
+
+  /* ---------- Luces ---------- */
+  (function crearLuces() {
+    var cont = document.getElementById("luces");
+    var colores = ["#ff3b4e", "#ffd54a", "#2fe07a", "#3a9bff", "#ff6fd0", "#ff9f1c"];
+    var n = Math.min(18, Math.max(9, Math.floor(window.innerWidth / 34)));
+    for (var i = 0; i < n; i++) {
+      var f = el("span", "foco");
+      var c = colores[i % colores.length];
+      f.style.background = c;
+      f.style.color = c;
+      f.style.animationDelay = (i % 3) * 0.5 + "s";
+      cont.appendChild(f);
+    }
+  })();
+
+  /* ---------- Nieve ---------- */
+  (function crearNieve() {
+    var cont = document.getElementById("nieve");
+    var simbolos = ["❄️", "❄️", "❄️", "💗", "⭐", "❄️", "💕", "✨"];
+    var n = window.innerWidth < 600 ? 22 : 36;
+    for (var i = 0; i < n; i++) {
+      var c = el("span", "copo", simbolos[i % simbolos.length]);
+      c.style.left = Math.random() * 100 + "vw";
+      c.style.fontSize = (10 + Math.random() * 14) + "px";
+      c.style.opacity = (0.45 + Math.random() * 0.5).toFixed(2);
+      c.style.animationDuration = (9 + Math.random() * 10) + "s";
+      c.style.animationDelay = (-Math.random() * 18) + "s";
+      c.style.setProperty("--vaiven", (Math.random() * 60 - 30) + "px");
+      cont.appendChild(c);
+    }
+  })();
+
+  /* ---------- Aviso ---------- */
+  var toastTimer = null;
+  function aviso(texto) {
+    var t = document.getElementById("toast");
+    t.textContent = texto;
+    t.classList.add("visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("visible"); }, 2600);
+  }
+
+  /* ---------- Calendario ---------- */
+  var cal = document.getElementById("calendario");
+
+  function actualizarProgreso() {
+    var n = abiertas.filter(function (d) { return d >= 1 && d <= 24; }).length;
+    document.getElementById("progreso").textContent = "💌 " + n + " de 24 abiertas";
+  }
+
+  function pintarPuerta(btn, dia) {
+    var info = DIAS[dia - 1] || { tipo: "msg" };
+    var abierta = abiertas.indexOf(dia) !== -1;
+    var libre = estaDesbloqueada(dia);
+    btn.className = "puerta " + COLORES[(dia - 1) % COLORES.length];
+    btn.innerHTML = "";
+    btn.appendChild(el("span", "num", String(dia)));
+    var icono;
+    if (abierta) { btn.classList.add("abierta"); icono = "💌"; }
+    else if (!libre) { btn.classList.add("bloqueada"); icono = "🔒"; }
+    else { icono = ICONOS[info.tipo] || "🎁"; }
+    if (esHoy(dia)) btn.classList.add("hoy");
+    btn.appendChild(el("span", "icono", icono));
+    btn.setAttribute("aria-label", "Día " + dia + (libre ? "" : ", bloqueado"));
+  }
+
+  for (var d = 1; d <= 24; d++) {
+    (function (dia) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.dataset.dia = dia;
+      pintarPuerta(b, dia);
+      b.addEventListener("click", function () {
+        if (!estaDesbloqueada(dia)) {
+          var f = diasQueFaltan(dia);
+          aviso(TEXTOS.bloqueada + "  Faltan " + f + (f === 1 ? " día" : " días"));
+          return;
+        }
+        if (abiertas.indexOf(dia) === -1) { abiertas.push(dia); guardarAbierta(dia); }
+        pintarPuerta(b, dia);
+        actualizarProgreso();
+        abrirModal(dia);
+      });
+      cal.appendChild(b);
+    })(d);
+  }
+  actualizarProgreso();
+
+  /* ---------- Ventana emergente ---------- */
+  var fondo = document.getElementById("modalFondo");
+  var contenido = document.getElementById("modalContenido");
+  var audioActual = null;
+
+  function cerrarModal() {
+    fondo.classList.remove("visible");
+    if (audioActual) { try { audioActual.pause(); } catch (e) {} audioActual = null; }
+  }
+  document.getElementById("cerrar").addEventListener("click", cerrarModal);
+  fondo.addEventListener("click", function (e) { if (e.target === fondo) cerrarModal(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") cerrarModal(); });
+
+  function abrirModal(dia) {
+    var info = DIAS[dia - 1] || { tipo: "msg", titulo: "Día " + dia, mensaje: "" };
+    contenido.innerHTML = "";
+    contenido.appendChild(el("span", "dia-etiqueta", "Día " + dia + " · Diciembre"));
+    contenido.appendChild(el("h2", null, info.titulo || ("Día " + dia)));
+
+    var render = {
+      msg: verMensaje, foto: verFoto, audio: verAudio, memo: verMemo,
+      adiv: verAdivinanza, trivia: verTrivia, pase: verPase
+    }[info.tipo] || verMensaje;
+
+    try { render(info, dia); }
+    catch (e) { contenido.appendChild(el("p", "texto", info.mensaje || "💗")); }
+
+    fondo.classList.add("visible");
+    document.getElementById("modal").scrollTop = 0;
+  }
+
+  function parrafo(texto) { if (texto) contenido.appendChild(el("p", "texto", texto)); }
+  function firma() { contenido.appendChild(el("p", "firma", TEXTOS.firma)); }
+
+  function verMensaje(info) {
+    parrafo(info.mensaje);
+    firma();
+  }
+
+  function verFoto(info, dia) {
+    var ruta = FOTOS[dia];
+    var lugar = el("div");
+    contenido.appendChild(lugar);
+    if (!ruta) {
+      lugar.appendChild(hueco("📷", "Aquí va nuestra foto"));
+    } else {
+      var img = new Image();
+      img.className = "foto-dia";
+      img.alt = "Nuestra foto del día " + dia;
+      img.onerror = function () {
+        lugar.innerHTML = "";
+        lugar.appendChild(hueco("📷", "Aquí va nuestra foto"));
+      };
+      img.src = ruta;
+      lugar.appendChild(img);
+    }
+    parrafo(info.mensaje);
+    firma();
+  }
+
+  function verAudio(info, dia) {
+    var ruta = AUDIOS[dia];
+    var lugar = el("div");
+    contenido.appendChild(lugar);
+    function sinAudio() {
+      lugar.innerHTML = "";
+      lugar.appendChild(hueco("🎙️", "Aquí va mi audio"));
+      audioActual = null;
+    }
+    if (!ruta) {
+      sinAudio();
+    } else {
+      var a = document.createElement("audio");
+      a.controls = true;
+      a.preload = "metadata";
+      a.addEventListener("error", sinAudio);
+      a.src = ruta;
+      lugar.appendChild(a);
+      audioActual = a;
+    }
+    parrafo(info.mensaje);
+    firma();
+  }
+
+  function verAdivinanza(info) {
+    parrafo(info.mensaje);
+    contenido.appendChild(el("p", "texto", "🤔 " + (info.pregunta || "")));
+    var caja = el("div", "opciones");
+    var resp = el("div", "respuesta");
+    var correcta = typeof info.correcta === "number" ? info.correcta : 0;
+    (info.opciones || []).forEach(function (op, i) {
+      var b = el("button", "opcion", op);
+      b.type = "button";
+      b.addEventListener("click", function () {
+        if (i === correcta) {
+          b.classList.add("bien");
+          Array.prototype.forEach.call(caja.children, function (x) { x.disabled = true; });
+          resp.textContent = "";
+          mostrarFinal(info.final || "¡Bien, Mi Amor! 💗");
+        } else {
+          b.classList.remove("mal"); void b.offsetWidth; b.classList.add("mal");
+          resp.textContent = "Casi, Princeista… intenta otra vez 😘";
+        }
+      });
+      caja.appendChild(b);
+    });
+    contenido.appendChild(caja);
+    contenido.appendChild(resp);
+  }
+
+  function verTrivia(info) {
+    parrafo(info.mensaje);
+    contenido.appendChild(el("p", "texto", "💭 " + (info.pregunta || "")));
+    var caja = el("div", "opciones");
+    (info.opciones || []).forEach(function (op) {
+      var b = el("button", "opcion", op);
+      b.type = "button";
+      b.addEventListener("click", function () {
+        Array.prototype.forEach.call(caja.children, function (x) { x.classList.add("bien"); x.disabled = true; });
+        mostrarFinal(info.final || "¡Todas son correctas! 💗");
+      });
+      caja.appendChild(b);
+    });
+    contenido.appendChild(caja);
+  }
+
+  function mostrarFinal(texto) {
+    var f = el("div", "final", texto);
+    f.style.whiteSpace = "pre-line";
+    contenido.appendChild(f);
+    confeti();
+    setTimeout(function () { f.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 50);
+  }
+
+  function verMemo(info) {
+    parrafo(info.mensaje);
+    var usarFotos = Array.isArray(MEMORAMA_FOTOS) && MEMORAMA_FOTOS.length >= 6;
+    var parejas = [];
+    for (var i = 0; i < 6; i++) parejas.push(i);
+    var cartas = mezclar(parejas.concat(parejas));
+
+    var tablero = el("div", "memo");
+    var contador = el("div", "intentos", "Intentos: 0");
+    var primera = null, bloqueo = false, encontradas = 0, intentos = 0;
+
+    cartas.forEach(function (id) {
+      var carta = el("div", "carta");
+      carta.dataset.id = id;
+      var inner = el("div", "carta-in");
+      var atras = el("div", "cara atras", "💝");
+      var frente = el("div", "cara frente");
+      if (usarFotos) {
+        var img = new Image();
+        img.alt = "";
+        img.onerror = function () { frente.innerHTML = ""; frente.textContent = MEMORAMA_EMOJIS[id]; };
+        img.src = MEMORAMA_FOTOS[id];
+        frente.appendChild(img);
+      } else {
+        frente.textContent = MEMORAMA_EMOJIS[id];
+      }
+      inner.appendChild(atras);
+      inner.appendChild(frente);
+      carta.appendChild(inner);
+
+      carta.addEventListener("click", function () {
+        if (bloqueo || carta.classList.contains("volteada") || carta.classList.contains("lista")) return;
+        carta.classList.add("volteada");
+        if (!primera) { primera = carta; return; }
+        intentos++;
+        contador.textContent = "Intentos: " + intentos;
+        if (primera.dataset.id === carta.dataset.id) {
+          primera.classList.add("lista"); carta.classList.add("lista");
+          primera.classList.remove("volteada"); carta.classList.remove("volteada");
+          primera = null;
+          encontradas++;
+          if (encontradas === 6) {
+            contador.textContent = "¡Lo hiciste en " + intentos + " intentos! 🎉";
+            setTimeout(function () { mostrarFinal(info.final || "¡Ganaste, Mi Amor! 💗"); }, 450);
+          }
+        } else {
+          bloqueo = true;
+          var a = primera;
+          primera = null;
+          setTimeout(function () {
+            a.classList.remove("volteada");
+            carta.classList.remove("volteada");
+            bloqueo = false;
+          }, 800);
+        }
+      });
+      tablero.appendChild(carta);
+    });
+
+    contenido.appendChild(tablero);
+    contenido.appendChild(contador);
+  }
+
+  function verPase(info) {
+    parrafo(info.mensaje);
+    var p = el("div", "pase");
+    p.appendChild(el("div", "brillo"));
+    p.appendChild(el("div", "tipo", "✦ " + PASE.tipo + " ✦"));
+    p.appendChild(el("div", "titulo-pase", PASE.titulo));
+    p.appendChild(el("div", "estrellas", "★ ★ ★ ★ ★"));
+    p.appendChild(el("div", "desc", PASE.descripcion));
+    if (PASE.para) p.appendChild(el("div", "para", "Para: " + PASE.para));
+    if (PASE.de) p.appendChild(el("div", "para", "De: " + PASE.de));
+    p.appendChild(el("div", "validez", PASE.validez));
+    if (PASE.letraChica && PASE.letraChica.length) {
+      var lc = el("div", "letra-chica");
+      lc.appendChild(el("strong", null, "Letra pequeña:"));
+      var ul = el("ul");
+      PASE.letraChica.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+      lc.appendChild(ul);
+      p.appendChild(lc);
+    }
+    contenido.appendChild(p);
+    contenido.appendChild(el("p", "firma", "Te amo, Lau. ¡Feliz Navidad! 🎄💗"));
+    setTimeout(confeti, 300);
+  }
+
+  /* ---------- Confeti ---------- */
+  function confeti() {
+    var piezas = ["💗", "⭐", "✨", "🎉", "💕", "❄️"];
+    for (var i = 0; i < 26; i++) {
+      var c = el("span", "confeti", piezas[i % piezas.length]);
+      c.style.left = Math.random() * 100 + "vw";
+      c.style.fontSize = (14 + Math.random() * 14) + "px";
+      c.style.animationDuration = (1.8 + Math.random() * 1.8) + "s";
+      c.style.animationDelay = (Math.random() * 0.5) + "s";
+      document.body.appendChild(c);
+      (function (n) { setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 4500); })(c);
+    }
+  }
+
+  /* Si cambian el #prueba sin recargar */
+  window.addEventListener("hashchange", function () { location.reload(); });
+})();
+</script>
+</body>
+</html>
