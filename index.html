@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#4a0e2b">
 <title>Calendario de Adviento para Lau 🎄</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icono/icono-192.png">
+<link rel="apple-touch-icon" href="icono/icono-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Adviento Lau">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
@@ -479,6 +486,56 @@
   }
   @keyframes confeti-cae { to { transform: translateY(110vh) rotate(540deg); opacity: .8; } }
 
+  /* Avisos de notificaciones / instalar */
+  .banner {
+    display: none;
+    position: relative;
+    z-index: 4;
+    margin: 12px auto 0;
+    max-width: 460px;
+    width: calc(100% - 28px);
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(255,248,236,.96);
+    color: #4a1250;
+    text-align: center;
+    font-size: .98rem;
+    line-height: 1.4;
+    box-shadow: 0 6px 18px rgba(0,0,0,.25);
+    animation: aparecer .4s ease;
+  }
+  .banner.visible { display: block; }
+  .banner button {
+    margin-top: 8px;
+    padding: 9px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(145deg, #ff6fa5, #e0457f);
+    color: #fff;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .banner .despues {
+    background: none;
+    color: #4a1250;
+    font-weight: normal;
+    text-decoration: underline;
+    margin-left: 6px;
+  }
+  .btn-oir {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: #4a1250;
+    color: #fff;
+    font: inherit;
+    font-size: .95rem;
+    cursor: pointer;
+  }
+
   footer {
     text-align: center;
     margin-top: 22px;
@@ -504,6 +561,15 @@
   <div class="progreso" id="progreso">💌 0 de 24 abiertas</div>
   <div class="aviso-prueba" id="avisoPrueba">🧪 Modo prueba: todas las puertitas están abiertas</div>
 </header>
+
+<div class="banner" id="bannerNotif">
+  🔔 Activa las notificaciones para que no se te pase ninguna puertita, Mi Amor<br>
+  <button type="button" id="btnNotif">Activar notificaciones</button><button type="button" class="despues" id="btnNotifNo">Después</button>
+</div>
+<div class="banner" id="bannerInstalar">
+  📲 <span id="textoInstalar">Instala el calendario como app en tu celular</span><br>
+  <button type="button" id="btnInstalar">Instalar app</button><button type="button" class="despues" id="btnInstalarNo">Después</button>
+</div>
 
 <main class="calendario" id="calendario"></main>
 
@@ -597,6 +663,20 @@ const AUDIOS = {
   15: "audios/dia15.mp3",
   19: "audios/dia19.mp3",
   23: "audios/dia23.mp3"
+};
+
+
+/* ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
+   ★★★  2b. AUDIOS_FINAL (audios cortitos al ganar cada juego)     ★★★
+   ★★★  Si el archivo no existe, simplemente no suena nada.         ★★★
+   ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★ */
+const AUDIOS_FINAL = {
+  5:  "audios/final05.mp3",
+  8:  "audios/final08.mp3",
+  12: "audios/final12.mp3",
+  16: "audios/final16.mp3",
+  18: "audios/final18.mp3",
+  21: "audios/final21.mp3"
 };
 
 
@@ -1048,7 +1128,7 @@ const TEXTOS = {
     firma();
   }
 
-  function verAdivinanza(info) {
+  function verAdivinanza(info, dia) {
     parrafo(info.mensaje);
     contenido.appendChild(el("p", "texto", "🤔 " + (info.pregunta || "")));
     var caja = el("div", "opciones");
@@ -1062,7 +1142,7 @@ const TEXTOS = {
           b.classList.add("bien");
           Array.prototype.forEach.call(caja.children, function (x) { x.disabled = true; });
           resp.textContent = "";
-          mostrarFinal(info.final || "¡Bien, Mi Amor! 💗");
+          mostrarFinal(info.final || "¡Bien, Mi Amor! 💗", dia);
         } else {
           b.classList.remove("mal"); void b.offsetWidth; b.classList.add("mal");
           resp.textContent = "Casi, Princeista… intenta otra vez 😘";
@@ -1074,7 +1154,7 @@ const TEXTOS = {
     contenido.appendChild(resp);
   }
 
-  function verTrivia(info) {
+  function verTrivia(info, dia) {
     parrafo(info.mensaje);
     contenido.appendChild(el("p", "texto", "💭 " + (info.pregunta || "")));
     var caja = el("div", "opciones");
@@ -1083,22 +1163,37 @@ const TEXTOS = {
       b.type = "button";
       b.addEventListener("click", function () {
         Array.prototype.forEach.call(caja.children, function (x) { x.classList.add("bien"); x.disabled = true; });
-        mostrarFinal(info.final || "¡Todas son correctas! 💗");
+        mostrarFinal(info.final || "¡Todas son correctas! 💗", dia);
       });
       caja.appendChild(b);
     });
     contenido.appendChild(caja);
   }
 
-  function mostrarFinal(texto) {
+  function mostrarFinal(texto, dia) {
     var f = el("div", "final", texto);
     f.style.whiteSpace = "pre-line";
     contenido.appendChild(f);
+    var ruta = AUDIOS_FINAL[dia];
+    if (ruta) {
+      var a = new Audio(ruta);
+      var b = el("button", "btn-oir", "🔊 Escuchar otra vez");
+      b.type = "button";
+      b.addEventListener("click", function () { try { a.currentTime = 0; a.play(); } catch (e) {} });
+      a.addEventListener("error", function () { if (b.parentNode) b.parentNode.removeChild(b); });
+      f.appendChild(el("br"));
+      f.appendChild(b);
+      audioActual = a;
+      try {
+        var p = a.play();
+        if (p && p.catch) p.catch(function () { b.textContent = "🔊 Escuchar"; });
+      } catch (e) {}
+    }
     confeti();
     setTimeout(function () { f.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 50);
   }
 
-  function verMemo(info) {
+  function verMemo(info, dia) {
     parrafo(info.mensaje);
     var usarFotos = Array.isArray(MEMORAMA_FOTOS) && MEMORAMA_FOTOS.length >= 6;
     var parejas = [];
@@ -1141,7 +1236,7 @@ const TEXTOS = {
           encontradas++;
           if (encontradas === 6) {
             contador.textContent = "¡Lo hiciste en " + intentos + " intentos! 🎉";
-            setTimeout(function () { mostrarFinal(info.final || "¡Ganaste, Mi Amor! 💗"); }, 450);
+            setTimeout(function () { mostrarFinal(info.final || "¡Ganaste, Mi Amor! 💗", dia); }, 450);
           }
         } else {
           bloqueo = true;
@@ -1201,6 +1296,70 @@ const TEXTOS = {
 
   /* Si cambian el #prueba sin recargar */
   window.addEventListener("hashchange", function () { location.reload(); });
+})();
+</script>
+<script>
+/* ---------- App instalable + notificaciones ---------- */
+(function () {
+  "use strict";
+  var NO_NOTIF = "adviento-lau-no-notif";
+  var NO_INST = "adviento-lau-no-instalar";
+  function leer(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function guardar(k) { try { localStorage.setItem(k, "1"); } catch (e) {} }
+  function $(id) { return document.getElementById(id); }
+
+  var registro = null;
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").then(function (r) { registro = r; }).catch(function () {});
+  }
+
+  var esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+              (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var instalada = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  var hayNotif = "Notification" in window;
+
+  /* --- Notificaciones --- */
+  function avisoListo() {
+    var titulo = "🎄 ¡Notificaciones activadas!";
+    var opciones = { body: "Listo, Mi Amor 💗 Cada día te espera una puertita nueva.", icon: "icono/icono-192.png", badge: "icono/icono-192.png" };
+    if (registro && registro.showNotification) registro.showNotification(titulo, opciones);
+    else { try { new Notification(titulo, opciones); } catch (e) {} }
+  }
+  if (hayNotif && Notification.permission === "default" && !leer(NO_NOTIF) && (!esIOS || instalada)) {
+    $("bannerNotif").classList.add("visible");
+  }
+  $("btnNotif").addEventListener("click", function () {
+    var fin = function (estado) {
+      $("bannerNotif").classList.remove("visible");
+      if (estado === "granted") avisoListo();
+    };
+    try {
+      var p = Notification.requestPermission(fin);
+      if (p && p.then) p.then(fin);
+    } catch (e) { fin("denied"); }
+  });
+  $("btnNotifNo").addEventListener("click", function () { guardar(NO_NOTIF); $("bannerNotif").classList.remove("visible"); });
+
+  /* --- Instalar como app --- */
+  var promptInstalar = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    promptInstalar = e;
+    if (!leer(NO_INST)) $("bannerInstalar").classList.add("visible");
+  });
+  if (esIOS && !instalada && !leer(NO_INST)) {
+    $("textoInstalar").innerHTML = "Para tenerlo como app (y activar las notificaciones): toca <b>Compartir</b> ⬆️ y luego <b>Agregar a inicio</b> ➕";
+    $("btnInstalar").textContent = "Entendido";
+    $("btnInstalarNo").style.display = "none";
+    $("bannerInstalar").classList.add("visible");
+  }
+  $("btnInstalar").addEventListener("click", function () {
+    if (promptInstalar) { promptInstalar.prompt(); promptInstalar = null; }
+    else guardar(NO_INST);
+    $("bannerInstalar").classList.remove("visible");
+  });
+  $("btnInstalarNo").addEventListener("click", function () { guardar(NO_INST); $("bannerInstalar").classList.remove("visible"); });
+  window.addEventListener("appinstalled", function () { $("bannerInstalar").classList.remove("visible"); });
 })();
 </script>
 </body>
